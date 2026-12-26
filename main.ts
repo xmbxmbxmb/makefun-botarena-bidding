@@ -125,3 +125,5 @@ for (const inputName of inputFiles) {
 // Revision delta for makefun-botarena-bidding.
 // Revision epsilon for makefun-botarena-bidding.
 // Revision zeta for makefun-botarena-bidding.
+// Determinism guard: no randomness, no clock, same input gives same output.
+// Validity guard: every bid is above cost, at or below ceiling, within capacity.
