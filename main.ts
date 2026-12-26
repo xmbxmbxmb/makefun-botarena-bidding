@@ -59,45 +59,55 @@ function median(values) {
 }
 
 function chooseBids(orders) {
+  const medianOf = (values) => {
+    const sorted = [...values].sort((a, b) => a - b);
+    const middle = Math.floor(sorted.length / 2);
+
+    return sorted.length % 2 === 0
+      ? (sorted[middle - 1] + sorted[middle]) / 2
+      : sorted[middle];
+  };
+
   const opportunities = orders.map((order) => {
-    const minBid = 3 * order.size + 1;
-    const feasible =
+    const minimumBid = 3 * order.size + 1;
+    const isFeasible =
       order.size > 0 &&
       order.capacityLeft >= order.size &&
-      Number.isSafeInteger(minBid) &&
-      minBid <= order.ceiling;
+      Number.isSafeInteger(minimumBid) &&
+      minimumBid <= order.ceiling;
 
     return {
       ...order,
-      minBid,
-      feasible,
-      marginPerUnit: feasible
-        ? (order.ceiling - minBid) / order.size
+      minimumBid,
+      isFeasible,
+      marginPerUnit: isFeasible
+        ? (order.ceiling - minimumBid) / order.size
         : 0,
     };
   });
 
   const feasibleMargins = opportunities
-    .filter((order) => order.feasible)
-    .map((order) => order.marginPerUnit);
+    .filter((opportunity) => opportunity.isFeasible)
+    .map((opportunity) => opportunity.marginPerUnit);
 
   if (feasibleMargins.length === 0) {
     return orders.map(() => "pass");
   }
 
-  const benchmark = median(feasibleMargins);
+  const medianMarginPerUnit = medianOf(feasibleMargins);
 
-  return opportunities.map((order) => {
-    if (!order.feasible) return "pass";
+  return opportunities.map((opportunity) => {
+    if (!opportunity.isFeasible) return "pass";
 
-    const scarcity = order.size / order.capacityLeft;
-    const capacityHurdle = 0.45 + 0.55 * scarcity;
-    const seatHurdle = order.seat === 1 ? 0.92 : 1.08;
+    // Higher capacity use raises the required margin; seat 1 gets a lower hurdle.
+    const scarcity = opportunity.size / opportunity.capacityLeft;
+    const scarcityHurdle = 0.45 + 0.55 * scarcity;
+    const seatHurdle = opportunity.seat === 1 ? 0.92 : 1.08;
     const requiredMarginPerUnit =
-      benchmark * capacityHurdle * seatHurdle;
+      medianMarginPerUnit * scarcityHurdle * seatHurdle;
 
-    return order.marginPerUnit >= requiredMarginPerUnit
-      ? String(order.minBid)
+    return opportunity.marginPerUnit >= requiredMarginPerUnit
+      ? String(opportunity.minimumBid)
       : "pass";
   });
 }
