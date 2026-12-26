@@ -91,8 +91,8 @@ function chooseBids(orders) {
     if (!order.feasible) return "pass";
 
     const scarcity = order.size / order.capacityLeft;
-    const capacityHurdle = 0.5 + 0.5 * scarcity;
-    const seatHurdle = order.seat === 1 ? 0.95 : 1.05;
+    const capacityHurdle = 0.45 + 0.55 * scarcity;
+    const seatHurdle = order.seat === 1 ? 0.92 : 1.08;
     const requiredMarginPerUnit =
       benchmark * capacityHurdle * seatHurdle;
 
